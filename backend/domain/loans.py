@@ -47,7 +47,9 @@ def accept(conn, code, body, actor):
     if not fitted["lower_c"] <= fitted["observed_c"] <= min(fitted["upper_c"], battery["loan_temperature_ceiling"]):
         raise DomainError(409, "Measured final point exceeds the fitted or configured loan range")
     proof = {"trace": measurements["trace_ref"], "charge": witness["charge_ref"], "discharge": witness["discharge_ref"],
-             "connector": battery["connector"], "training_digest": fitted["training_digest"], "measured_c": fitted["observed_c"]}
+             "connector": battery["connector"], "training_digest": fitted["training_digest"],
+             "model_id": fitted["model_id"], "model_version": fitted["model_version"],
+             "measured_c": fitted["observed_c"]}
     return conn.execute(
         "INSERT INTO clinic_loans(code,pack_code,tool_code,sweep_code,handoff_ref,accepted_by,evidence) "
         "VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING *",

@@ -6,7 +6,7 @@ from core.db import transaction
 from core.errors import DomainError
 
 router = APIRouter(tags=["Worker"])
-JOB_FIELDS = "id, kind, status, result, error, created_at, completed_at"
+JOB_FIELDS = "id, kind, status, payload, result, error, created_at, completed_at"
 
 
 def enqueue(conn, kind: str, payload: dict) -> dict:

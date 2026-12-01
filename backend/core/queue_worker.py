@@ -23,11 +23,13 @@ def publish_heartbeat():
         stop.wait(3)
 
 
-def perform_one() -> bool:
+def perform_one(kind: str | None = None) -> bool:
     with transaction() as conn:
         job = conn.execute(
             "SELECT id, kind, payload FROM jobs WHERE status='queued' "
-            "ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED"
+            + ("AND kind=%s " if kind else "")
+            + "ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED",
+            (kind,) if kind else (),
         ).fetchone()
         if job is None:
             return False

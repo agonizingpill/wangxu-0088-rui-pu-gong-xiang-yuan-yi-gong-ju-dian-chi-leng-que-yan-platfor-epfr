@@ -5,8 +5,10 @@ from fastapi import FastAPI
 
 from core import audit, auth_routes, errors, jobs, runtime_routes
 from core.bootstrap import migrate
-from core.config import PROJECT_ID, SEED_DEMO
+from core.config import SEED_DEMO
+from core.db import transaction
 from core.request_context import RequestContextMiddleware
+from domain.models import ensure_baseline
 from domain.routes import router
 from scripts.seed_demo import demo
 
@@ -19,6 +21,8 @@ async def lifespan(_app):
             demo()
         except Exception:
             logging.getLogger(__name__).exception("Demo data could not be installed")
+    with transaction() as conn:
+        ensure_baseline(conn)
     yield
 
 

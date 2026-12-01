@@ -13,6 +13,10 @@ def seed(conn):
         ambient, rise = rng.uniform(18, 27), rng.uniform(11, 23)
         for tick in (0, 5, 10, 15, 20, 30, 45):
             expected = exp(-tick * .075) + rng.uniform(-.014, .014)
-            data.append((f"COOL-{profile:02}-{tick:02}", tick, ambient, rise, expected))
+            curve_code = f"COOL-{profile:02}"
+            data.append((f"{curve_code}-{tick:02}", curve_code, tick, ambient, rise, expected))
     with conn.cursor() as cursor:
-        cursor.executemany("INSERT INTO rest_history VALUES (%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING", data)
+        cursor.executemany(
+            "INSERT INTO rest_history(code,curve_code,minute_mark,ambient_c,start_rise,remaining_ratio) "
+            "VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING", data,
+        )
